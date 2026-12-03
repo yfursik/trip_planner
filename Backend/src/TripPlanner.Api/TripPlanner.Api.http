@@ -1,6 +1,44 @@
-@TripPlanner.Api_HostAddress = http://localhost:5004
+@host = http://localhost:5004
+@userId = 00000000-0000-0000-0000-000000000000
+@tripId = 00000000-0000-0000-0000-000000000000
 
-GET {{TripPlanner.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{host}}/api/users
+Content-Type: application/json
+
+{ "displayName": "Egor" }
 
 ###
+POST {{host}}/api/trips
+Content-Type: application/json
+
+{ "ownerId": "{{userId}}", "name": "Krkonose 2027", "description": "Weekend trip" }
+
+###
+POST {{host}}/api/trips/join
+Content-Type: application/json
+
+{ "inviteCode": "ABCD2345", "userId": "{{userId}}" }
+
+###
+POST {{host}}/api/trips/{{tripId}}/locations
+Content-Type: application/json
+
+{ "userId": "{{userId}}", "name": "Snezka", "description": "Peak", "latitude": 50.7360, "longitude": 15.7400 }
+
+###
+POST {{host}}/api/trips/{{tripId}}/dates
+Content-Type: application/json
+
+{ "userId": "{{userId}}", "startDate": "2027-01-15", "endDate": "2027-01-17" }
+
+###
+GET {{host}}/api/trips/{{tripId}}/dates/results
+
+###
+POST {{host}}/api/trips/{{tripId}}/expenses
+Content-Type: application/json
+
+{ "payerId": "{{userId}}", "description": "Cottage", "amount": 3000, "participantIds": null }
+
+###
+GET {{host}}/api/trips/{{tripId}}/expenses/settlement
