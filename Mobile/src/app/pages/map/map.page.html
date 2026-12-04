@@ -1,0 +1,94 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Trip Map</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <app-trip-map
+    #tripMap
+    [locations]="locations()"
+    [selectedPoint]="selectedPoint()"
+    [autoFit]="autoFitEnabled()"
+    height="340px"
+    (pointSelected)="onPointSelected($event)"
+    (locationSelected)="onLocationSelected($event)"
+  ></app-trip-map>
+
+  <ion-card class="map-editor-card">
+    <ion-card-header>
+      <ion-card-title>Add location</ion-card-title>
+      <ion-card-subtitle>
+        @if (selectedPoint(); as point) { Selected: {{ formatCoords(point) }} } @else { Tap anywhere on the map to
+        choose coordinates }
+      </ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-input
+        label="Place name"
+        labelPlacement="stacked"
+        placeholder="e.g. Old Town Square"
+        fill="outline"
+        [value]="placeName()"
+        (ionInput)="onNameInput($event)"
+      ></ion-input>
+
+      <ion-input
+        class="ion-margin-top"
+        label="Description (optional)"
+        labelPlacement="stacked"
+        placeholder="Short note for the group"
+        fill="outline"
+        [value]="placeDescription()"
+        (ionInput)="onDescriptionInput($event)"
+      ></ion-input>
+
+      <div class="map-editor-actions">
+        <ion-button expand="block" [disabled]="!canAddLocation()" (click)="addLocation()">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Add marker
+        </ion-button>
+
+        @if (selectedPoint()) {
+        <ion-button fill="outline" color="medium" (click)="clearSelection()"> Clear pin </ion-button>
+        }
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list inset="true">
+    <ion-list-header>
+      <ion-label>Saved places ({{ locations().length }})</ion-label>
+    </ion-list-header>
+
+    @for (location of locations(); track location.id) {
+    <ion-item button="true" (click)="focusLocation(location)">
+      <ion-icon slot="start" name="location-outline" color="primary"></ion-icon>
+      <ion-label>
+        <h2>{{ location.name }}</h2>
+        @if (location.description) {
+        <p>{{ location.description }}</p>
+        }
+        <p class="coords-caption">{{ formatCoords({ latitude: location.latitude, longitude: location.longitude }) }}</p>
+      </ion-label>
+      <ion-button
+        slot="end"
+        fill="clear"
+        color="danger"
+        [attr.aria-label]="'Remove ' + location.name"
+        (click)="removeLocation($event, location.id)"
+      >
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+    } @empty {
+    <ion-item>
+      <ion-label color="medium">No locations added yet. Tap the map to add one.</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+</ion-content>

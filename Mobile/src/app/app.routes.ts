@@ -6,6 +6,10 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
+    path: 'map',
+    loadComponent: () => import('./pages/map/map.page').then((m) => m.MapPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
