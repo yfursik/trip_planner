@@ -3,11 +3,13 @@ import { ChangeDetectionStrategy, Component, effect, input, output, viewChild } 
 import * as L from 'leaflet';
 
 import type { LocationDto } from '../../models';
+import type { UserLocation } from '../../services/geolocation.service';
 import type { MapCoordinates } from '../../utils/coordinates.utils';
 import { DEFAULT_MAP_CENTER, formatCoordinates, isValidCoordinates } from '../../utils/coordinates.utils';
 
 const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const MAX_ACCURACY_CIRCLE_METERS = 2000;
 
 function createPinIcon(fillColor: string): L.DivIcon {
   const svg = [
@@ -54,6 +56,24 @@ function buildLocationPopup(location: LocationDto): HTMLElement {
   return container;
 }
 
+function buildUserLocationPopup(location: UserLocation): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'tp-map-popup';
+
+  const title = document.createElement('strong');
+  title.className = 'tp-map-popup__title';
+  title.textContent = 'Your current location';
+  container.appendChild(title);
+
+  const meta = document.createElement('div');
+  meta.className = 'tp-map-popup__meta';
+  const coordsText = formatCoordinates(location);
+  meta.textContent = location.accuracyMeters !== null ? `${coordsText} (±${location.accuracyMeters} m)` : coordsText;
+  container.appendChild(meta);
+
+  return container;
+}
+
 @Component({
   selector: 'app-trip-map',
   templateUrl: './trip-map.component.html',
@@ -67,6 +87,7 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
   readonly interactive = input<boolean>(true);
   readonly autoFit = input<boolean>(true);
   readonly selectedPoint = input<MapCoordinates | null>(null);
+  readonly userLocation = input<UserLocation | null>(null);
   readonly height = input<string>('360px');
 
   readonly pointSelected = output<MapCoordinates>();
@@ -76,6 +97,7 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
 
   private map: L.Map | null = null;
   private markersLayer: L.LayerGroup | null = null;
+  private userLocationLayer: L.LayerGroup | null = null;
   private selectedMarker: L.Marker | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private initResizeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -98,6 +120,13 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
         this.renderSelectedMarker(point);
       }
     });
+
+    effect(() => {
+      const currentUserLocation = this.userLocation();
+      if (this.map) {
+        this.renderUserLocation(currentUserLocation);
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -117,6 +146,7 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
       this.map.remove();
       this.map = null;
       this.markersLayer = null;
+      this.userLocationLayer = null;
       this.selectedMarker = null;
     }
   }
@@ -153,6 +183,7 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
     }).addTo(this.map);
 
     this.markersLayer = L.layerGroup().addTo(this.map);
+    this.userLocationLayer = L.layerGroup().addTo(this.map);
 
     this.map.on('click', (event: L.LeafletMouseEvent) => {
       if (!this.interactive()) {
@@ -168,6 +199,7 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
 
     this.renderLocationMarkers(this.locations(), this.autoFit());
     this.renderSelectedMarker(this.selectedPoint());
+    this.renderUserLocation(this.userLocation());
 
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
@@ -245,5 +277,39 @@ export class TripMapComponent implements AfterViewInit, OnDestroy {
     popup.append(label, coordsEl);
 
     this.selectedMarker.bindPopup(popup).openPopup();
+  }
+
+  private renderUserLocation(location: UserLocation | null): void {
+    if (!this.map || !this.userLocationLayer) {
+      return;
+    }
+
+    this.userLocationLayer.clearLayers();
+
+    if (!location || !isValidCoordinates(location.latitude, location.longitude)) {
+      return;
+    }
+
+    const latLng: L.LatLngExpression = [location.latitude, location.longitude];
+
+    if (location.accuracyMeters !== null && location.accuracyMeters > 0) {
+      L.circle(latLng, {
+        radius: Math.min(location.accuracyMeters, MAX_ACCURACY_CIRCLE_METERS),
+        color: '#2dd36f',
+        fillColor: '#2dd36f',
+        fillOpacity: 0.14,
+        weight: 1.5,
+      }).addTo(this.userLocationLayer);
+    }
+
+    L.circleMarker(latLng, {
+      radius: 8,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#2dd36f',
+      fillOpacity: 1,
+    })
+      .bindPopup(buildUserLocationPopup(location))
+      .addTo(this.userLocationLayer);
   }
 }

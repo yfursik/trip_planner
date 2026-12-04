@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import type { InputCustomEvent } from '@ionic/angular';
 import {
   IonBackButton,
@@ -17,16 +17,26 @@ import {
   IonLabel,
   IonList,
   IonListHeader,
+  IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addOutline, locationOutline, trashOutline } from 'ionicons/icons';
+import {
+  addOutline,
+  alertCircleOutline,
+  closeOutline,
+  locateOutline,
+  locationOutline,
+  pinOutline,
+  trashOutline,
+} from 'ionicons/icons';
 
 import { TripMapComponent } from '../../components/trip-map/trip-map.component';
 import type { LocationDto } from '../../models';
+import { GeolocationService } from '../../services/geolocation.service';
 import type { MapCoordinates } from '../../utils/coordinates.utils';
-import { formatCoordinates } from '../../utils/coordinates.utils';
+import { calculateDistanceKm, formatCoordinates } from '../../utils/coordinates.utils';
 
 const DEMO_TRIP_ID = 'demo-trip';
 const DEMO_USER_ID = 'demo-user';
@@ -78,17 +88,24 @@ const INITIAL_DEMO_LOCATIONS: LocationDto[] = [
     IonLabel,
     IonList,
     IonListHeader,
+    IonSpinner,
     IonTitle,
     IonToolbar,
     TripMapComponent,
   ],
 })
 export class MapPage {
+  private readonly geolocationService = inject(GeolocationService);
+
   readonly locations = signal<LocationDto[]>(INITIAL_DEMO_LOCATIONS);
   readonly selectedPoint = signal<MapCoordinates | null>(null);
   readonly placeName = signal('');
   readonly placeDescription = signal('');
   readonly autoFitEnabled = signal(true);
+
+  readonly userLocation = this.geolocationService.lastKnownLocation;
+  readonly isLocating = this.geolocationService.isLocating;
+  readonly gpsError = this.geolocationService.errorMessage;
 
   readonly canAddLocation = computed(() => this.selectedPoint() !== null && this.placeName().trim().length > 0);
 
@@ -96,7 +113,15 @@ export class MapPage {
   private nextId = 3;
 
   constructor() {
-    addIcons({ addOutline, locationOutline, trashOutline });
+    addIcons({
+      addOutline,
+      alertCircleOutline,
+      closeOutline,
+      locateOutline,
+      locationOutline,
+      pinOutline,
+      trashOutline,
+    });
   }
 
   ionViewDidEnter(): void {
@@ -105,6 +130,42 @@ export class MapPage {
 
   formatCoords(coords: MapCoordinates): string {
     return formatCoordinates(coords);
+  }
+
+  distanceFromUser(location: LocationDto): number | null {
+    const current = this.userLocation();
+    if (!current) {
+      return null;
+    }
+    return calculateDistanceKm(current, {
+      latitude: location.latitude,
+      longitude: location.longitude,
+    });
+  }
+
+  async locateMe(): Promise<void> {
+    const result = await this.geolocationService.getCurrentLocation();
+    if (result.ok) {
+      this.autoFitEnabled.set(false);
+      this.tripMap()?.focusCoordinates(result.location, 15);
+    }
+  }
+
+  selectCurrentGpsPoint(): void {
+    const current = this.userLocation();
+    if (!current) {
+      return;
+    }
+    this.autoFitEnabled.set(false);
+    this.selectedPoint.set({
+      latitude: current.latitude,
+      longitude: current.longitude,
+    });
+    this.tripMap()?.focusCoordinates(current, 16);
+  }
+
+  dismissGpsError(): void {
+    this.geolocationService.clearError();
   }
 
   onPointSelected(coords: MapCoordinates): void {
