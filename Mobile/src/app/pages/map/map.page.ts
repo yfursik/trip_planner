@@ -1,3 +1,4 @@
+import type { OnInit } from '@angular/core';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import type { InputCustomEvent } from '@ionic/angular';
 import {
@@ -29,12 +30,15 @@ import {
   locateOutline,
   locationOutline,
   pinOutline,
+  refreshOutline,
   trashOutline,
 } from 'ionicons/icons';
 
+import { OfflineBannerComponent } from '../../components/offline-banner/offline-banner.component';
 import { TripMapComponent } from '../../components/trip-map/trip-map.component';
 import type { LocationDto } from '../../models';
 import { GeolocationService } from '../../services/geolocation.service';
+import { OfflineCacheService } from '../../services/offline-cache.service';
 import type { MapCoordinates } from '../../utils/coordinates.utils';
 import { calculateDistanceKm, formatCoordinates } from '../../utils/coordinates.utils';
 
@@ -91,23 +95,41 @@ const INITIAL_DEMO_LOCATIONS: LocationDto[] = [
     IonSpinner,
     IonTitle,
     IonToolbar,
+    OfflineBannerComponent,
     TripMapComponent,
   ],
 })
-export class MapPage {
+export class MapPage implements OnInit {
   private readonly geolocationService = inject(GeolocationService);
+  private readonly offlineCache = inject(OfflineCacheService);
 
   readonly locations = signal<LocationDto[]>(INITIAL_DEMO_LOCATIONS);
   readonly selectedPoint = signal<MapCoordinates | null>(null);
   readonly placeName = signal('');
   readonly placeDescription = signal('');
   readonly autoFitEnabled = signal(true);
+  readonly lastCachedAt = signal<string | null>(null);
 
   readonly userLocation = this.geolocationService.lastKnownLocation;
   readonly isLocating = this.geolocationService.isLocating;
   readonly gpsError = this.geolocationService.errorMessage;
 
   readonly canAddLocation = computed(() => this.selectedPoint() !== null && this.placeName().trim().length > 0);
+
+  readonly cacheStatusLabel = computed(() => {
+    const savedAt = this.lastCachedAt();
+    if (!savedAt) {
+      return null;
+    }
+
+    const parsed = new Date(savedAt);
+    if (Number.isNaN(parsed.getTime())) {
+      return 'Cached locally for offline use';
+    }
+
+    const time = parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `Cached locally for offline use · ${time}`;
+  });
 
   private readonly tripMap = viewChild<TripMapComponent>('tripMap');
   private nextId = 3;
@@ -120,8 +142,13 @@ export class MapPage {
       locateOutline,
       locationOutline,
       pinOutline,
+      refreshOutline,
       trashOutline,
     });
+  }
+
+  ngOnInit(): void {
+    void this.loadCachedLocations();
   }
 
   ionViewDidEnter(): void {
@@ -200,7 +227,7 @@ export class MapPage {
 
     const description = this.placeDescription().trim();
     const newLocation: LocationDto = {
-      id: `demo-loc-${this.nextId++}`,
+      id: `demo-loc-${Date.now()}-${this.nextId++}`,
       tripId: DEMO_TRIP_ID,
       name,
       description: description.length > 0 ? description : null,
@@ -212,11 +239,13 @@ export class MapPage {
     };
 
     this.autoFitEnabled.set(false);
-    this.locations.update((items) => [...items, newLocation]);
+    const updated = [...this.locations(), newLocation];
+    this.locations.set(updated);
     this.selectedPoint.set(null);
     this.placeName.set('');
     this.placeDescription.set('');
     this.tripMap()?.focusCoordinates(point);
+    void this.persistLocations(updated);
   }
 
   clearSelection(): void {
@@ -234,6 +263,32 @@ export class MapPage {
   removeLocation(event: Event, locationId: string): void {
     event.stopPropagation();
     this.autoFitEnabled.set(false);
-    this.locations.update((items) => items.filter((item) => item.id !== locationId));
+    const updated = this.locations().filter((item) => item.id !== locationId);
+    this.locations.set(updated);
+    void this.persistLocations(updated);
+  }
+
+  async resetDemoLocations(): Promise<void> {
+    this.autoFitEnabled.set(true);
+    this.locations.set([...INITIAL_DEMO_LOCATIONS]);
+    this.nextId = INITIAL_DEMO_LOCATIONS.length + 1;
+    await this.persistLocations(INITIAL_DEMO_LOCATIONS);
+  }
+
+  private async loadCachedLocations(): Promise<void> {
+    const cached = await this.offlineCache.getLocations(DEMO_TRIP_ID);
+    if (cached) {
+      this.locations.set(cached.data);
+      this.lastCachedAt.set(cached.updatedAt);
+      this.nextId = cached.data.length + 1;
+      return;
+    }
+
+    await this.persistLocations(INITIAL_DEMO_LOCATIONS);
+  }
+
+  private async persistLocations(locations: LocationDto[]): Promise<void> {
+    const entry = await this.offlineCache.saveLocations(DEMO_TRIP_ID, locations);
+    this.lastCachedAt.set(entry.updatedAt);
   }
 }

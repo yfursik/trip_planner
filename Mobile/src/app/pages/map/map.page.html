@@ -17,6 +17,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <app-offline-banner [lastSyncedAt]="lastCachedAt()"></app-offline-banner>
+
   <app-trip-map
     #tripMap
     [locations]="locations()"
@@ -101,6 +103,10 @@
   <ion-list inset="true">
     <ion-list-header>
       <ion-label>Saved places ({{ locations().length }})</ion-label>
+      <ion-button fill="clear" size="small" (click)="resetDemoLocations()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Reset
+      </ion-button>
     </ion-list-header>
 
     @for (location of locations(); track location.id) {
@@ -132,4 +138,10 @@
     </ion-item>
     }
   </ion-list>
+
+  @if (cacheStatusLabel(); as cacheNote) {
+  <p class="cache-status-note">{{ cacheNote }}</p>
+  } @if (cacheStatusLabel(); as cacheNote) {
+  <p class="cache-status-note">{{ cacheNote }}</p>
+  }
 </ion-content>

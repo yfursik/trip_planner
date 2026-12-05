@@ -1,0 +1,14 @@
+@if (!isOnline()) {
+  <div class="offline-banner" role="status" aria-live="polite">
+    <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+    <div class="offline-banner__text">
+      <strong>Offline mode</strong>
+      <span>
+        Showing cached data
+        @if (formattedSyncedAt(); as synced) {
+          · last saved {{ synced }}
+        }
+      </span>
+    </div>
+  </div>
+}
