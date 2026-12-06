@@ -1,0 +1,117 @@
+ion-content {
+  --background: #eef5f2;
+  --color: #173b32;
+}
+
+.onboarding-container {
+  min-height: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.brand-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 20px;
+  border-radius: 24px;
+  background: #176b58;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 44px;
+  }
+}
+
+.brand h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin: 0 0 8px;
+}
+
+.brand p {
+  color: #607c72;
+  margin: 0;
+  font-size: 15px;
+}
+
+.welcome-card {
+  background: white;
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 12px 40px rgba(23, 59, 50, 0.08);
+}
+
+.eyebrow {
+  color: #398672;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.welcome-card h2 {
+  font-size: 25px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+
+.welcome-card p {
+  color: #607c72;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+form {
+  margin-top: 24px;
+}
+
+ion-input {
+  --color: #173b32;
+  --border-color: #cedbd5;
+  --border-radius: 12px;
+  --highlight-color-focused: #176b58;
+}
+
+ion-button {
+  --background: #176b58;
+  --background-hover: #125746;
+  --background-activated: #125746;
+  --color: white;
+  --border-radius: 12px;
+  --box-shadow: none;
+
+  min-height: 50px;
+  margin-top: 20px;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.welcome-card .error-message {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.footer-text {
+  color: #607c72;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 28px;
+}
