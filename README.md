@@ -19,6 +19,13 @@ Course project for **AP5PM - Programovani mobilnich aplikaci** (UTB Zlin, 2026).
 |   `-- tests/
 |       `-- TripPlanner.Tests           xUnit tests
 `-- Mobile/                       Android client (Ionic + Angular + Capacitor)
+    |-- android/                  Native Android Gradle project & AndroidManifest.xml
+    |-- capacitor.config.ts       Capacitor config (CapacitorHttp enabled)
+    `-- src/app/
+        |-- models/               TypeScript DTOs matching Backend API
+        |-- services/             Geolocation (GPS), Network, OfflineCache, TripData (offline fallback)
+        |-- components/           TripMap (Leaflet + OpenStreetMap), OfflineBanner
+        `-- pages/                App pages (Map, Home, UI screens)
 ```
 
 ## Backend architecture
@@ -58,7 +65,9 @@ Api  ->  Application  ->  Domain
 | Tests | xUnit, EF Core InMemory |
 | API docs | OpenAPI + Swagger UI |
 | Deployment | Docker, Docker Compose |
-| Mobile | Ionic, Angular, Capacitor (Android) |
+| Mobile | Ionic 9, Angular 22 (standalone), Capacitor 9 (Android), Leaflet + OpenStreetMap |
+| Mobile Native & Offline | `@capacitor/geolocation` (GPS), `@capacitor/preferences` (persistent cache), `@capacitor/network` |
+| Mobile Tests | Vitest, ESLint, Prettier, Playwright |
 
 ## Running the backend
 
@@ -108,7 +117,35 @@ dotnet ef migrations add <Name> --project src/TripPlanner.Infrastructure --start
 | Physical phone on the same Wi-Fi | `http://<computer-LAN-IP>:8080` |
 | Browser (`ionic serve`) | `http://localhost:8080` |
 
-The API uses plain HTTP in development. A Capacitor Android app is served from `https://localhost`, so the mobile client sends requests through the native HTTP layer (`CapacitorHttp`) or allows cleartext traffic for the development host.
+The API uses plain HTTP in development. A Capacitor Android app is served from `https://localhost`, so the mobile client enables `CapacitorHttp` in `Mobile/capacitor.config.ts` and `android:usesCleartextTraffic="true"` in `Mobile/android/app/src/main/AndroidManifest.xml`.
+
+## Running the mobile app & building APK
+
+### Browser development & unit tests
+
+```bash
+cd Mobile
+npm install
+npm start            # dev server at http://localhost:4200
+npm run test:unit    # Vitest unit tests (geolocation, offline cache, network, coordinates)
+npm run lint         # ESLint + Prettier + e2e typecheck
+```
+
+### Sync & build Android APK locally (requires JDK 21 + Android SDK)
+
+```bash
+cd Mobile
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug   # Windows: .\gradlew.bat assembleDebug
+```
+
+The generated APK is located at `Mobile/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### Automated APK build (GitHub Actions)
+
+The workflow `.github/workflows/android-apk.yml` automatically runs mobile unit tests, linting, Angular production build, `npx cap sync android`, and `./gradlew assembleDebug`, then uploads **`TripPlanner-debug-apk`** as a downloadable artifact in the GitHub **Actions** tab.
 
 ## API endpoints
 
