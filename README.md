@@ -19,6 +19,8 @@ Course project for **AP5PM - Programovani mobilnich aplikaci** (UTB Zlin, 2026).
 
 ```text
 .
+|-- .github/workflows/
+|   `-- android-apk.yml           GitHub Actions CI (tests, lint, Android APK build)
 |-- Backend/                      REST API (.NET, EF Core, PostgreSQL)
 |   |-- TripPlanner.slnx
 |   |-- docker-compose.yml        PostgreSQL + API
@@ -292,15 +294,41 @@ Example settlement response:
     { "userId": "...", "displayName": "Egor", "paid": 300.00, "owed": 100.00, "net": 200.00 }
   ],
   "transfers": [
-    { "fromUserId": "...", "fromName": "Vitalik", "toUserId": "...", "toName": "Egor", "amount": 130.00 }
+    { "fromUserId": "...", "fromName": "Vitalii", "toUserId": "...", "toName": "Egor", "amount": 130.00 }
   ]
 }
 ```
 
 ## Team and responsibilities
 
-| Member | Role | Responsibility |
-| --- | --- | --- |
-| Egor | Backend | REST API, database model, business logic (invite codes, voting, debt settlement), Docker, backend tests |
-| Ruslana | Frontend / UI / UX | User onboarding, trips dashboard, trip creation and joining, navigation, Places, Dates and Budget interfaces, REST API integration, responsive design, form validation, custom application icon |
-| Vitalik | Native / Offline / QA | Capacitor plugins (GPS, Preferences), offline cache, Android build (APK), testing |
+The project was developed collaboratively using dedicated feature branches merged into `main` via pull requests (`backend-dev` -> PR #1, `feature-maps-offline` -> PR #2, `feature-ui-screens` -> PR #3).
+
+| Member | Role | Branch / PR | Main Area |
+| --- | --- | --- | --- |
+| **Yehor Fursik** | Backend Developer | `backend-dev` (PR #1) | .NET 10 REST API, PostgreSQL + EF Core, business logic, Docker, backend tests |
+| **Vitalii Kalinskyi** | Native / Offline / QA Developer | `feature-maps-offline` (PR #2) | Mobile project setup, Leaflet map, GPS, offline cache, unit tests, Android Capacitor & CI APK build |
+| **Ruslana Ponomarenko** | Frontend / UI / UX Developer | `feature-ui-screens` (PR #3) | Mobile UI screens, navigation, REST API write integration, responsive styling, custom app icon, E2E update |
+
+### Detailed work breakdown
+
+#### Yehor Fursik — Backend, Database & DevOps (`Backend/`)
+- Designed and initialized the Clean Architecture .NET 10 solution (`Domain`, `Application`, `Infrastructure`, `Api`, `Tests`).
+- Implemented domain entities (`User`, `Trip`, `TripMember`, `Location`, `DateOption`, `Vote`, `Expense`, `ExpenseShare`), EF Core Fluent API configurations, repositories and initial PostgreSQL migration.
+- Implemented core business logic and algorithms: unique invite code generation (`InviteCodeGenerator`), travel date ranking (`VoteTally`) and greedy debt settlement minimizing transfer count (`DebtSettlement`).
+- Built REST controllers (`Users`, `Trips`, `Locations`, `Dates`, `Expenses`), OpenAPI + Swagger UI, CORS configuration and RFC 7807 `GlobalExceptionHandler`.
+- Configured containerization (`Dockerfile`, `docker-compose.yml` with PostgreSQL 17 and automatic startup migrations) and wrote xUnit test suites (`DebtSettlementTests`, `InviteCodeTests`, `VoteTallyTests`, `ServiceTests`).
+
+#### Vitalii Kalinskyi — Native Features, Maps, Offline Mode, QA & Android Build (`Mobile/`, `.github/`)
+- Initialized the Ionic 9 + Angular 22 (standalone) + Capacitor 9 mobile workspace, environment configuration (`environment.ts`, `environment.prod.ts`) and shared TypeScript DTO models (`src/app/models/`) matching the Backend API.
+- Integrated Leaflet + OpenStreetMap into a reusable `TripMapComponent`, coordinate validation and Haversine distance utilities (`coordinates.utils.ts`) and the standalone `/map` page.
+- Implemented native device GPS access (`GeolocationService` via `@capacitor/geolocation`) with permission handling, accuracy indicator and map centering.
+- Implemented persistent offline storage (`OfflineCacheService` via `@capacitor/preferences`), live connectivity tracking (`NetworkService` via `@capacitor/network`), offline-first data loading with automatic cache fallback (`TripDataService`) and the reusable `OfflineBannerComponent`.
+- Wrote 29 Vitest unit tests across 8 spec files covering coordinate utilities, geolocation, network monitoring, offline caching, API fallback and UI components.
+- Configured the native Capacitor Android project (`Mobile/android/`, `CapacitorHttp`, `AndroidManifest.xml` GPS/network/cleartext permissions) and set up the GitHub Actions CI/CD workflow (`.github/workflows/android-apk.yml`) to run tests, linting and assemble `TripPlanner-debug-apk`.
+
+#### Ruslana Ponomarenko — Frontend UI/UX, Navigation & API Integration (`Mobile/src/`, Android icons)
+- Implemented `TripApiService` for REST write operations (creating users, creating and joining trips, adding and deleting places, proposing dates, voting/unvoting, recording expenses).
+- Built the user onboarding screen (`pages/onboarding/`), trips dashboard with trip creation and invite-code joining (`home/`), and trip detail screen with tabbed navigation (`pages/trip-detail/`).
+- Connected the **Places** tab to live Backend locations, the reusable map component and GPS controls.
+- Built the **Dates** tab (`components/trip-dates/`) for proposing date ranges, voting/unvoting and highlighting the leading option, and the **Budget** tab (`components/trip-budget/`) for recording expenses in CZK, selecting participants and displaying member balances and settlement transfers.
+- Designed the cohesive visual theme, responsive mobile layouts, form validation, loading/empty/error states, custom TripPlanner launcher icons across all Android screen densities (`mipmap-*`) and browser favicon, updated `e2e/app.spec.ts` and expanded mobile documentation.
