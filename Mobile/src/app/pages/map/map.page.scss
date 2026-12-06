@@ -1,0 +1,45 @@
+.gps-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gps-error-banner {
+  margin-top: 10px;
+  border-radius: 10px;
+}
+
+.gps-status-note {
+  margin: 8px 2px 0;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  font-family: monospace;
+}
+
+.map-editor-card {
+  margin-inline: 0;
+  margin-top: 12px;
+}
+
+.map-editor-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.map-editor-actions ion-button:first-child {
+  flex: 1;
+}
+
+.coords-caption {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.cache-status-note {
+  margin: 4px 16px 16px;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+  text-align: center;
+}
