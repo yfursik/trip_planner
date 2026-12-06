@@ -16,6 +16,7 @@ import {
 } from 'ionicons/icons';
 
 import { OfflineBannerComponent } from '../../components/offline-banner/offline-banner.component';
+import { TripBudgetComponent } from '../../components/trip-budget/trip-budget.component';
 import { TripDatesComponent } from '../../components/trip-dates/trip-dates.component';
 import { TripMapComponent } from '../../components/trip-map/trip-map.component';
 import type { TripDto, LocationDto } from '../../models';
@@ -42,6 +43,7 @@ import { formatCoordinates } from '../../utils/coordinates.utils';
     TripMapComponent,
     OfflineBannerComponent,
     TripDatesComponent,
+    TripBudgetComponent,
   ],
 })
 export class TripDetailPage {
@@ -54,6 +56,7 @@ export class TripDetailPage {
 
   private readonly tripMap = viewChild<TripMapComponent>('tripMap');
   private readonly tripDates = viewChild(TripDatesComponent);
+  private readonly tripBudget = viewChild(TripBudgetComponent);
 
   tripId = '';
   userId = '';
@@ -116,6 +119,10 @@ export class TripDetailPage {
 
       if (this.tab() === 'dates') {
         await this.tripDates()?.loadDates();
+      }
+
+      if (this.tab() === 'budget') {
+        await this.tripBudget()?.loadBudget();
       }
     } catch (error) {
       console.error(error);

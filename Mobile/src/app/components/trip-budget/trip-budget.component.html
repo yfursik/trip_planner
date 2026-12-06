@@ -1,0 +1,168 @@
+<section class="total-card">
+  <ion-icon name="wallet-outline"></ion-icon>
+  <span>TOTAL TRIP EXPENSES</span>
+  <h1>{{ total() | number: '1.2-2' }} CZK</h1>
+  <p>{{ expenses().length }} recorded expenses</p>
+</section>
+
+<section class="budget-card">
+  <h2>Add an expense</h2>
+  <p>Keep track of what you pay for during the trip.</p>
+
+  <form (ngSubmit)="addExpense()">
+    <ion-input
+      label="Description"
+      label-placement="stacked"
+      fill="outline"
+      placeholder="Dinner, tickets, hotel..."
+      name="description"
+      [(ngModel)]="description"
+      [maxlength]="200"
+      required
+    ></ion-input>
+
+    <ion-input
+      label="Amount (CZK)"
+      label-placement="stacked"
+      fill="outline"
+      type="number"
+      placeholder="0.00"
+      name="amount"
+      [(ngModel)]="amount"
+      [min]="0.01"
+      [max]="1000000"
+      [step]="0.01"
+      required
+    ></ion-input>
+
+    <p>
+      Paid by <strong>{{ memberName(userId()) }}</strong>
+    </p>
+
+    <h3>Split between</h3>
+
+    <div class="participants">
+      @for (member of members(); track member.userId) {
+        <label class="participant">
+          <input
+            type="checkbox"
+            [checked]="isSelected(member.userId)"
+            [disabled]="busy() || !isOnline()"
+            (change)="toggleParticipant(member.userId)"
+          />
+          {{ member.displayName }}
+        </label>
+      }
+    </div>
+
+    <ion-button
+      expand="block"
+      type="submit"
+      [disabled]="
+        !description.trim() ||
+        !validAmount() ||
+        !selectedParticipants().length ||
+        busy() ||
+        loading() ||
+        !isOnline() ||
+        !userId()
+      "
+    >
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Add expense
+    </ion-button>
+  </form>
+</section>
+
+@if (errorMessage()) {
+  <p class="error-message" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (cached()) {
+  <p class="cache-note">Showing previously saved budget data.</p>
+}
+
+<div class="section-header">
+  <h2>Expenses</h2>
+
+  <ion-button fill="clear" aria-label="Refresh budget" [disabled]="loading() || busy()" (click)="loadBudget()">
+    <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+  </ion-button>
+</div>
+
+@if (loading()) {
+  <div class="empty-state">
+    <ion-spinner></ion-spinner>
+  </div>
+} @else {
+  @for (expense of expenses(); track expense.id) {
+    <article class="budget-card">
+      <div class="expense-row">
+        <ion-icon name="receipt-outline"></ion-icon>
+
+        <div class="expense-info">
+          <h3>{{ expense.description }}</h3>
+          <p>Paid by {{ expense.payerName }}</p>
+        </div>
+
+        <strong>{{ expense.amount | number: '1.2-2' }} CZK</strong>
+      </div>
+
+      <div class="shares">
+        @for (share of expense.shares; track share.userId) {
+          <div class="share-row">
+            <span>{{ memberName(share.userId) }}</span>
+            <span>{{ share.amount | number: '1.2-2' }} CZK</span>
+          </div>
+        }
+      </div>
+    </article>
+  } @empty {
+    <div class="empty-state">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <h3>No expenses yet</h3>
+      <p>Add your first expense to get started.</p>
+    </div>
+  }
+
+  @if (settlement(); as result) {
+    <h2>Member balances</h2>
+
+    <section class="budget-card">
+      @for (balance of result.balances; track balance.userId) {
+        <div class="balance-row">
+          <div>
+            <h3>{{ balance.displayName }}</h3>
+            <p>Paid: {{ balance.paid | number: '1.2-2' }} CZK</p>
+            <p>Share: {{ balance.owed | number: '1.2-2' }} CZK</p>
+          </div>
+
+          <strong [class.positive]="balance.net > 0" [class.negative]="balance.net < 0">
+            {{ balance.net > 0 ? '+' : '' }}{{ balance.net | number: '1.2-2' }} CZK
+          </strong>
+        </div>
+      }
+    </section>
+
+    <h2>Who owes whom?</h2>
+
+    <section class="budget-card">
+      @for (transfer of result.transfers; track $index) {
+        <div class="transfer">
+          <div class="transfer-names">
+            <strong>{{ transfer.fromName }}</strong>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+            <strong>{{ transfer.toName }}</strong>
+          </div>
+
+          <span> {{ transfer.amount | number: '1.2-2' }} CZK </span>
+        </div>
+      } @empty {
+        <div class="settled">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <p>Everyone is settled up!</p>
+        </div>
+      }
+    </section>
+  }
+}

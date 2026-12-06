@@ -172,10 +172,7 @@
     } } @if (tab() === 'dates') {
     <app-trip-dates [tripId]="currentTrip.id" [userId]="userId"></app-trip-dates>
     } @if (tab() === 'budget') {
-    <section class="card">
-      <h2>Trip budget</h2>
-      <p>Track expenses and split costs.</p>
-    </section>
+    <app-trip-budget [tripId]="currentTrip.id" [userId]="userId" [members]="currentTrip.members"></app-trip-budget>
     } }
   </div>
 </ion-content>

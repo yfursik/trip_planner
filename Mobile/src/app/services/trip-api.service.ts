@@ -14,6 +14,8 @@ import type {
   ProposeDateRequest,
   DateOptionDto,
   VotingResultDto,
+  CreateExpenseRequest,
+  ExpenseDto,
 } from '../models';
 
 @Injectable({
@@ -76,6 +78,12 @@ export class TripApiService {
   getVotingResults(tripId: string): Promise<VotingResultDto> {
     return firstValueFrom(
       this.http.get<VotingResultDto>(`${this.apiBaseUrl}/trips/${tripId}/dates/results`).pipe(timeout(8000)),
+    );
+  }
+
+  addExpense(tripId: string, request: CreateExpenseRequest): Promise<ExpenseDto> {
+    return firstValueFrom(
+      this.http.post<ExpenseDto>(`${this.apiBaseUrl}/trips/${tripId}/expenses`, request).pipe(timeout(8000)),
     );
   }
 }
