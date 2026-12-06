@@ -72,8 +72,14 @@ ion-button {
   --background: #176b58;
   --border-radius: 12px;
   --box-shadow: none;
+  --color: white;
   text-transform: none;
   font-weight: 600;
+}
+
+ion-button[fill='clear'] {
+  --background: transparent;
+  --color: #176b58;
 }
 
 .create-button {
@@ -124,6 +130,21 @@ ion-textarea {
   color: #176b58;
 }
 
+.trip-info {
+  background: transparent;
+  color: #173b32;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trip-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .trip-info h3 {
   font-size: 17px;
   font-weight: 700;
@@ -132,6 +153,12 @@ ion-textarea {
 
 .trip-info p {
   margin: 0;
+}
+
+.trip-arrow {
+  color: #176b58;
+  font-size: 20px;
+  flex-shrink: 0;
 }
 
 .invite-row {

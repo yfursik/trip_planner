@@ -14,6 +14,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/map/map.page').then((m) => m.MapPage),
   },
   {
+    path: 'trip/:tripId',
+    loadComponent: () => import('./pages/trip-detail/trip-detail.page').then((m) => m.TripDetailPage),
+  },
+  {
     path: '',
     redirectTo: 'onboarding',
     pathMatch: 'full',

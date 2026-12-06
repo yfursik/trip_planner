@@ -3,7 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import type { CreateUserRequest, UserDto, CreateTripRequest, JoinTripRequest, TripDto } from '../models';
+import type {
+  CreateUserRequest,
+  UserDto,
+  CreateTripRequest,
+  JoinTripRequest,
+  TripDto,
+  CreateLocationRequest,
+  LocationDto,
+} from '../models';
 
 @Injectable({
   providedIn: 'root',
@@ -22,5 +30,21 @@ export class TripApiService {
 
   joinTrip(request: JoinTripRequest): Promise<TripDto> {
     return firstValueFrom(this.http.post<TripDto>(`${this.apiBaseUrl}/trips/join`, request).pipe(timeout(8000)));
+  }
+
+  addLocation(tripId: string, request: CreateLocationRequest): Promise<LocationDto> {
+    return firstValueFrom(
+      this.http.post<LocationDto>(`${this.apiBaseUrl}/trips/${tripId}/locations`, request).pipe(timeout(8000)),
+    );
+  }
+
+  deleteLocation(tripId: string, locationId: string, userId: string): Promise<void> {
+    return firstValueFrom(
+      this.http
+        .delete<void>(`${this.apiBaseUrl}/trips/${tripId}/locations/${locationId}`, {
+          params: { userId },
+        })
+        .pipe(timeout(8000)),
+    );
   }
 }

@@ -66,9 +66,7 @@ export class HomePage {
     this.userId = (await this.cache.getStoredUserId()) ?? '';
 
     if (!this.userId) {
-      await this.router.navigateByUrl('/onboarding', {
-        replaceUrl: true,
-      });
+      await this.router.navigateByUrl('/onboarding', { replaceUrl: true });
       return;
     }
 
@@ -170,5 +168,9 @@ export class HomePage {
     } catch {
       this.successMessage.set(`Invite code: ${code}`);
     }
+  }
+
+  async openTrip(tripId: string): Promise<void> {
+    await this.router.navigate(['/trip', tripId]);
   }
 }
