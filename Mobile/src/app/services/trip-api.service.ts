@@ -11,6 +11,9 @@ import type {
   TripDto,
   CreateLocationRequest,
   LocationDto,
+  ProposeDateRequest,
+  DateOptionDto,
+  VotingResultDto,
 } from '../models';
 
 @Injectable({
@@ -45,6 +48,34 @@ export class TripApiService {
           params: { userId },
         })
         .pipe(timeout(8000)),
+    );
+  }
+
+  proposeDate(tripId: string, request: ProposeDateRequest): Promise<DateOptionDto> {
+    return firstValueFrom(
+      this.http.post<DateOptionDto>(`${this.apiBaseUrl}/trips/${tripId}/dates`, request).pipe(timeout(8000)),
+    );
+  }
+
+  vote(tripId: string, optionId: string, userId: string): Promise<DateOptionDto> {
+    return firstValueFrom(
+      this.http
+        .post<DateOptionDto>(`${this.apiBaseUrl}/trips/${tripId}/dates/${optionId}/votes`, { userId })
+        .pipe(timeout(8000)),
+    );
+  }
+
+  unvote(tripId: string, optionId: string, userId: string): Promise<DateOptionDto> {
+    return firstValueFrom(
+      this.http
+        .delete<DateOptionDto>(`${this.apiBaseUrl}/trips/${tripId}/dates/${optionId}/votes`, { params: { userId } })
+        .pipe(timeout(8000)),
+    );
+  }
+
+  getVotingResults(tripId: string): Promise<VotingResultDto> {
+    return firstValueFrom(
+      this.http.get<VotingResultDto>(`${this.apiBaseUrl}/trips/${tripId}/dates/results`).pipe(timeout(8000)),
     );
   }
 }

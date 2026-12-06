@@ -1,0 +1,96 @@
+<section class="dates-card">
+  <h2>Choose travel dates</h2>
+  <p>Suggest a period that works for you and vote together.</p>
+
+  <form (ngSubmit)="proposeDate()">
+    <label>
+      Start date
+      <input type="date" name="startDate" [(ngModel)]="startDate" required />
+    </label>
+
+    <label>
+      End date
+      <input type="date" name="endDate" [(ngModel)]="endDate" [min]="startDate" required />
+    </label>
+
+    <ion-button expand="block" type="submit" [disabled]="!startDate || !endDate || busy() || !isOnline() || !userId()">
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Propose dates
+    </ion-button>
+  </form>
+</section>
+
+@if (errorMessage()) {
+  <p class="error-message" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (cached()) {
+  <p class="cache-note">Showing previously saved voting results.</p>
+}
+
+@if (winner(); as best) {
+  <section class="winner-card">
+    <ion-icon name="trophy-outline"></ion-icon>
+
+    <div>
+      <span>CURRENT FAVORITE</span>
+      <h3>
+        {{ best.startDate | date: 'd MMM' }} –
+        {{ best.endDate | date: 'd MMM y' }}
+      </h3>
+      <p>{{ best.voteCount }} {{ best.voteCount === 1 ? 'vote' : 'votes' }}</p>
+    </div>
+  </section>
+}
+
+<div class="dates-header">
+  <h2>Proposed dates</h2>
+  <span>{{ totalVotes() }} votes</span>
+
+  <ion-button fill="clear" aria-label="Refresh voting results" [disabled]="loading() || busy()" (click)="loadDates()">
+    <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+  </ion-button>
+</div>
+
+@if (loading()) {
+  <div class="empty-state">
+    <ion-spinner></ion-spinner>
+  </div>
+} @else {
+  @for (option of ranking(); track option.id) {
+    <article class="dates-card">
+      <div class="option-header">
+        <ion-icon name="calendar-outline"></ion-icon>
+
+        <div>
+          <h3>
+            {{ option.startDate | date: 'd MMM y' }} –
+            {{ option.endDate | date: 'd MMM y' }}
+          </h3>
+
+          <p>
+            {{ option.voteCount }}
+            {{ option.voteCount === 1 ? 'vote' : 'votes' }}
+          </p>
+        </div>
+      </div>
+
+      <ion-button
+        expand="block"
+        [fill]="hasVoted(option) ? 'solid' : 'outline'"
+        [disabled]="busy() || !isOnline() || !userId()"
+        (click)="toggleVote(option)"
+      >
+        <ion-icon slot="start" [name]="hasVoted(option) ? 'checkmark-circle-outline' : 'thumbs-up-outline'"></ion-icon>
+
+        {{ hasVoted(option) ? 'Voted — remove vote' : 'Vote for these dates' }}
+      </ion-button>
+    </article>
+  } @empty {
+    <div class="empty-state">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <h3>No dates proposed yet</h3>
+      <p>Suggest the first dates for your adventure.</p>
+    </div>
+  }
+}

@@ -16,6 +16,7 @@ import {
 } from 'ionicons/icons';
 
 import { OfflineBannerComponent } from '../../components/offline-banner/offline-banner.component';
+import { TripDatesComponent } from '../../components/trip-dates/trip-dates.component';
 import { TripMapComponent } from '../../components/trip-map/trip-map.component';
 import type { TripDto, LocationDto } from '../../models';
 import { GeolocationService } from '../../services/geolocation.service';
@@ -40,6 +41,7 @@ import { formatCoordinates } from '../../utils/coordinates.utils';
     IonSpinner,
     TripMapComponent,
     OfflineBannerComponent,
+    TripDatesComponent,
   ],
 })
 export class TripDetailPage {
@@ -51,8 +53,9 @@ export class TripDetailPage {
   private readonly network = inject(NetworkService);
 
   private readonly tripMap = viewChild<TripMapComponent>('tripMap');
+  private readonly tripDates = viewChild(TripDatesComponent);
 
-  private tripId = '';
+  tripId = '';
   userId = '';
 
   readonly trip = signal<TripDto | null>(null);
@@ -110,6 +113,10 @@ export class TripDetailPage {
       const locationsResult = await this.data.getLocations(this.tripId);
       this.locations.set(locationsResult.data);
       this.lastSyncedAt.set(locationsResult.updatedAt);
+
+      if (this.tab() === 'dates') {
+        await this.tripDates()?.loadDates();
+      }
     } catch (error) {
       console.error(error);
       this.errorMessage.set('Could not load trip data.');
@@ -171,7 +178,9 @@ export class TripDetailPage {
       });
 
       this.locations.update((items) => [...items, location]);
-      await this.cache.saveLocations(this.tripId, this.locations());
+
+      const saved = await this.cache.saveLocations(this.tripId, this.locations());
+      this.lastSyncedAt.set(saved.updatedAt);
 
       this.placeName = '';
       this.placeDescription = '';
@@ -197,7 +206,8 @@ export class TripDetailPage {
 
       this.locations.update((items) => items.filter((item) => item.id !== locationId));
 
-      await this.cache.saveLocations(this.tripId, this.locations());
+      const saved = await this.cache.saveLocations(this.tripId, this.locations());
+      this.lastSyncedAt.set(saved.updatedAt);
     } catch (error) {
       console.error(error);
       this.errorMessage.set('Could not remove the place.');

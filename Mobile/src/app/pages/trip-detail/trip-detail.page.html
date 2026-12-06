@@ -32,7 +32,7 @@
       <div class="trip-meta">
         <span>
           <ion-icon name="people-outline"></ion-icon>
-          {{ currentTrip.members.length }} travelers
+          {{ currentTrip.members.length }} {{ currentTrip.members.length === 1 ? 'traveler' : 'travelers' }}
         </span>
         <strong>{{ currentTrip.inviteCode }}</strong>
       </div>
@@ -45,7 +45,7 @@
     </section>
 
     <nav class="tabs">
-      <button [class.active]="tab() === 'places'" (click)="tab.set('places')">
+      <button [class.active]="tab() === 'places'" (click)="tab.set('places'); autoFit.set(true)">
         <ion-icon name="location-outline"></ion-icon>
         Places
       </button>
@@ -170,10 +170,7 @@
       <p>No places added yet.</p>
     </div>
     } } @if (tab() === 'dates') {
-    <section class="card">
-      <h2>Choose travel dates</h2>
-      <p>Suggest dates and vote together.</p>
-    </section>
+    <app-trip-dates [tripId]="currentTrip.id" [userId]="userId"></app-trip-dates>
     } @if (tab() === 'budget') {
     <section class="card">
       <h2>Trip budget</h2>

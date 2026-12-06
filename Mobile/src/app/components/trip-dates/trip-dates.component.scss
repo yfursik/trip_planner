@@ -1,0 +1,152 @@
+:host {
+  display: block;
+  color: #173b32;
+}
+
+.dates-card {
+  background: white;
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 14px;
+}
+
+h2 {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+p {
+  color: #607c72;
+  font-size: 13px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: white;
+  color: #173b32;
+  color-scheme: light;
+  border: 1px solid #cedbd5;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 6px;
+  font: inherit;
+}
+
+ion-button {
+  --background: #176b58;
+  --color: white;
+  --border-radius: 12px;
+  --box-shadow: none;
+  font-weight: 600;
+  text-transform: none;
+}
+
+ion-button[fill='outline'],
+ion-button[fill='clear'] {
+  --background: transparent;
+  --color: #176b58;
+  --border-color: #176b58;
+}
+
+.winner-card,
+.option-header,
+.dates-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.winner-card {
+  background: #176b58;
+  color: white;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.winner-card ion-icon {
+  font-size: 36px;
+  color: #f7d890;
+  flex-shrink: 0;
+}
+
+.winner-card span {
+  color: #b9ded2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.winner-card h3 {
+  margin-top: 6px;
+}
+
+.winner-card p {
+  color: #d9eae4;
+  margin: 0;
+}
+
+.dates-header h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.dates-header span {
+  font-size: 12px;
+  color: #607c72;
+}
+
+.option-header {
+  margin-bottom: 12px;
+}
+
+.option-header ion-icon {
+  font-size: 25px;
+  color: #176b58;
+  flex-shrink: 0;
+}
+
+.option-header p {
+  margin: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px;
+  color: #607c72;
+}
+
+.empty-state ion-icon {
+  color: #176b58;
+  font-size: 38px;
+}
+
+.error-message {
+  background: #fee4e2;
+  color: #b42318;
+  padding: 14px;
+  border-radius: 12px;
+}
+
+.cache-note {
+  padding: 12px;
+  background: #e1efe8;
+  border-radius: 12px;
+}
