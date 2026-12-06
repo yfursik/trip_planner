@@ -1,0 +1,178 @@
+<ion-content [fullscreen]="true">
+  <app-offline-banner [lastSyncedAt]="lastSyncedAt()"></app-offline-banner>
+
+  <div class="trip-page">
+    <div class="navigation">
+      <ion-button fill="clear" routerLink="/home">
+        <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+        My trips
+      </ion-button>
+
+      <ion-button fill="clear" aria-label="Refresh trip" [disabled]="loading() || busy()" (click)="loadTrip()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    @if (errorMessage()) {
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+    } @if (loading()) {
+    <div class="empty-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading trip...</p>
+    </div>
+    } @if (trip(); as currentTrip) {
+    <section class="trip-header">
+      <span class="eyebrow">YOUR TRIP</span>
+      <h1>{{ currentTrip.name }}</h1>
+
+      @if (currentTrip.description) {
+      <p>{{ currentTrip.description }}</p>
+      }
+
+      <div class="trip-meta">
+        <span>
+          <ion-icon name="people-outline"></ion-icon>
+          {{ currentTrip.members.length }} {{ currentTrip.members.length === 1 ? 'traveler' : 'travelers' }}
+        </span>
+        <strong>{{ currentTrip.inviteCode }}</strong>
+      </div>
+
+      <div class="members">
+        @for (member of currentTrip.members; track member.userId) {
+        <span>{{ member.displayName }}</span>
+        }
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button [class.active]="tab() === 'places'" (click)="tab.set('places'); autoFit.set(true)">
+        <ion-icon name="location-outline"></ion-icon>
+        Places
+      </button>
+
+      <button [class.active]="tab() === 'dates'" (click)="tab.set('dates')">
+        <ion-icon name="calendar-outline"></ion-icon>
+        Dates
+      </button>
+
+      <button [class.active]="tab() === 'budget'" (click)="tab.set('budget')">
+        <ion-icon name="wallet-outline"></ion-icon>
+        Budget
+      </button>
+    </nav>
+
+    @if (tab() === 'places') {
+    <div class="map-container">
+      <app-trip-map
+        #tripMap
+        [locations]="locations()"
+        [selectedPoint]="selectedPoint()"
+        [userLocation]="userLocation()"
+        [autoFit]="autoFit()"
+        height="300px"
+        (pointSelected)="onPointSelected($event)"
+        (locationSelected)="focusLocation($event)"
+      ></app-trip-map>
+    </div>
+
+    <div class="gps-actions">
+      <ion-button fill="outline" size="small" [disabled]="isLocating()" (click)="locateMe()">
+        <ion-icon slot="start" name="locate-outline"></ion-icon>
+        {{ isLocating() ? 'Locating...' : 'My location' }}
+      </ion-button>
+
+      @if (userLocation()) {
+      <ion-button fill="clear" size="small" (click)="selectCurrentLocation()"> Pin my location </ion-button>
+      }
+    </div>
+
+    @if (gpsError()) {
+    <p class="error-message">{{ gpsError() }}</p>
+    }
+
+    <section class="card">
+      <h2>Add a place</h2>
+
+      @if (selectedPoint(); as point) {
+      <p>Selected: {{ formatCoords(point) }}</p>
+      } @else {
+      <p>Tap the map to select a location.</p>
+      }
+
+      <form (ngSubmit)="addLocation()">
+        <ion-input
+          label="Place name"
+          label-placement="stacked"
+          fill="outline"
+          placeholder="Old Town Square"
+          name="placeName"
+          [(ngModel)]="placeName"
+          [maxlength]="100"
+          required
+        ></ion-input>
+
+        <ion-input
+          label="Description"
+          label-placement="stacked"
+          fill="outline"
+          placeholder="Optional note"
+          name="placeDescription"
+          [(ngModel)]="placeDescription"
+          [maxlength]="500"
+        ></ion-input>
+
+        <ion-button
+          expand="block"
+          type="submit"
+          [disabled]="!selectedPoint() || !placeName.trim() || busy() || !isOnline() || !userId"
+        >
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          Add place
+        </ion-button>
+      </form>
+
+      @if (selectedPoint()) {
+      <ion-button fill="clear" (click)="selectedPoint.set(null)"> Clear selection </ion-button>
+      }
+    </section>
+
+    <h2 class="section-title">Saved places ({{ locations().length }})</h2>
+
+    @for (location of locations(); track location.id) {
+    <article class="card place-card">
+      <ion-icon class="place-icon" name="location-outline"></ion-icon>
+
+      <div class="place-info">
+        <button class="place-name" (click)="focusLocation(location)">{{ location.name }}</button>
+
+        @if (location.description) {
+        <p>{{ location.description }}</p>
+        }
+
+        <small>Added by {{ location.addedByName }}</small>
+      </div>
+
+      @if (location.addedById === userId || currentTrip.ownerId === userId) {
+      <ion-button
+        fill="clear"
+        class="delete-button"
+        [attr.aria-label]="'Remove ' + location.name"
+        [disabled]="busy() || !isOnline()"
+        (click)="removeLocation(location.id)"
+      >
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+      }
+    </article>
+    } @empty {
+    <div class="empty-state">
+      <ion-icon name="location-outline"></ion-icon>
+      <p>No places added yet.</p>
+    </div>
+    } } @if (tab() === 'dates') {
+    <app-trip-dates [tripId]="currentTrip.id" [userId]="userId"></app-trip-dates>
+    } @if (tab() === 'budget') {
+    <app-trip-budget [tripId]="currentTrip.id" [userId]="userId" [members]="currentTrip.members"></app-trip-budget>
+    } }
+  </div>
+</ion-content>

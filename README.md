@@ -1,8 +1,19 @@
 # TripPlanner - collaborative trip planner
 
-Mobile application for planning a group trip together: one person creates a trip room, the others join it with an invite code, and together they collect places on a map, vote on dates and track shared expenses. The app shows who owes whom and how much, using the minimum number of transfers.
+Mobile application for planning a group trip together: one person creates a trip room, the others join it with an invite code, and together they collect places on a map, vote on dates and track shared expenses. The app shows who owes whom and how much, reducing the number of settlement transfers.
 
 Course project for **AP5PM - Programovani mobilnich aplikaci** (UTB Zlin, 2026).
+
+## Application features
+
+- User profile creation and persistent local identity.
+- Trips dashboard with creation and joining of trips using invite codes.
+- Shared interactive map with saved places and GPS location.
+- Travel date proposals, voting and voting results.
+- Shared expenses with selectable participants.
+- Automatic calculation of member balances and settlement transfers.
+- Offline access to previously cached trip data.
+- Responsive mobile user interface and custom application icon.
 
 ## Repository structure
 
@@ -18,14 +29,24 @@ Course project for **AP5PM - Programovani mobilnich aplikaci** (UTB Zlin, 2026).
 |   |   `-- TripPlanner.Api             controllers, DI, CORS, Swagger, error handling
 |   `-- tests/
 |       `-- TripPlanner.Tests           xUnit tests
-`-- Mobile/                       Android client (Ionic + Angular + Capacitor)
-    |-- android/                  Native Android Gradle project & AndroidManifest.xml
+`-- Mobile/                       Android and web client (Ionic + Angular + Capacitor)
+    |-- README.md                 Detailed mobile documentation
+    |-- android/                  Native Android project and custom launcher icons
     |-- capacitor.config.ts       Capacitor config (CapacitorHttp enabled)
-    `-- src/app/
-        |-- models/               TypeScript DTOs matching Backend API
-        |-- services/             Geolocation (GPS), Network, OfflineCache, TripData (offline fallback)
-        |-- components/           TripMap (Leaflet + OpenStreetMap), OfflineBanner
-        `-- pages/                App pages (Map, Home, UI screens)
+    |-- e2e/                      Playwright end-to-end tests
+    `-- src/
+        |-- assets/               Application assets and favicon
+        |-- environments/         API URL configuration
+        `-- app/
+            |-- models/           TypeScript DTOs matching Backend API
+            |-- utils/            Coordinate validation and calculations
+            |-- services/         GPS, Network, OfflineCache, TripData, TripApi
+            |-- components/       TripMap, OfflineBanner, TripDates, TripBudget
+            |-- home/             Trips dashboard
+            `-- pages/
+                |-- onboarding/   User profile creation
+                |-- trip-detail/  Places, Dates and Budget tabs
+                `-- map/          Interactive map and GPS
 ```
 
 ## Backend architecture
@@ -56,6 +77,29 @@ Api  ->  Application  ->  Domain
 | Duplicate date proposal | 409 |
 | Unexpected error | 500 |
 
+## Mobile frontend
+
+The mobile client is implemented using Ionic, Angular, Capacitor and TypeScript.
+
+The application provides the following main screens:
+
+- **Onboarding** - user profile creation using a display name.
+- **Trips dashboard** - list of trips, trip creation and joining by invite code.
+- **Trip details** - trip information, members, invite code and three main tabs:
+  - **Places** - interactive map, GPS location, adding and removing places.
+  - **Dates** - travel date proposals, voting and displaying the leading date option.
+  - **Budget** - shared expenses in CZK, participant selection, balances and debt settlement.
+
+The frontend uses standalone Angular components, Signals, Angular Forms and reusable Ionic UI components.
+
+`TripApiService` handles REST API operations for creating users, managing trips, places, votes and expenses.
+
+`TripDataService` provides data retrieval with automatic fallback to previously cached data.
+
+The application includes a consistent visual design, responsive layouts, input validation, loading indicators, error messages and custom launcher icons.
+
+For detailed mobile architecture, features, testing and usage instructions, see [Mobile documentation](Mobile/README.md).
+
 ## Technologies
 
 | Part | Stack |
@@ -65,7 +109,8 @@ Api  ->  Application  ->  Domain
 | Tests | xUnit, EF Core InMemory |
 | API docs | OpenAPI + Swagger UI |
 | Deployment | Docker, Docker Compose |
-| Mobile | Ionic 9, Angular 22 (standalone), Capacitor 9 (Android), Leaflet + OpenStreetMap |
+| Mobile | Ionic 9, Angular 22 (standalone), Capacitor 9 (Android), TypeScript, Leaflet + OpenStreetMap |
+| Mobile UI | Ionic components, Angular Forms, Signals, SCSS |
 | Mobile Native & Offline | `@capacitor/geolocation` (GPS), `@capacitor/preferences` (persistent cache), `@capacitor/network` |
 | Mobile Tests | Vitest, ESLint, Prettier, Playwright |
 
@@ -111,24 +156,45 @@ dotnet ef migrations add <Name> --project src/TripPlanner.Infrastructure --start
 
 ## Connecting the mobile app
 
-| Client | Base URL |
+| Client | API Base URL |
 | --- | --- |
-| Android emulator | `http://10.0.2.2:8080` (emulator alias for the host computer) |
-| Physical phone on the same Wi-Fi | `http://<computer-LAN-IP>:8080` |
-| Browser (`ionic serve`) | `http://localhost:8080` |
+| Android emulator | `http://10.0.2.2:8080/api` (emulator alias for the host computer) |
+| Physical phone on the same Wi-Fi | `http://<computer-LAN-IP>:8080/api` |
+| Browser (`npm start`) | `http://localhost:8080/api` |
 
 The API uses plain HTTP in development. A Capacitor Android app is served from `https://localhost`, so the mobile client enables `CapacitorHttp` in `Mobile/capacitor.config.ts` and `android:usesCleartextTraffic="true"` in `Mobile/android/app/src/main/AndroidManifest.xml`.
+
+API URLs are configured in:
+
+- `Mobile/src/environments/environment.ts`
+- `Mobile/src/environments/environment.prod.ts`
+
+The default production configuration targets the Android emulator. To run the application on a physical Android device, update the production API URL to the local IP address of the computer running the backend before building the APK.
 
 ## Running the mobile app & building APK
 
 ### Browser development & unit tests
 
+Requires Node.js 24 and npm.
+
+Start the backend first, then open a separate terminal:
+
 ```bash
 cd Mobile
 npm install
 npm start            # dev server at http://localhost:4200
-npm run test:unit    # Vitest unit tests (geolocation, offline cache, network, coordinates)
+npm run test:unit    # Vitest unit tests
 npm run lint         # ESLint + Prettier + e2e typecheck
+```
+
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution is restricted.
+
+### End-to-end tests
+
+```bash
+cd Mobile
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ### Sync & build Android APK locally (requires JDK 21 + Android SDK)
@@ -146,6 +212,30 @@ The generated APK is located at `Mobile/android/app/build/outputs/apk/debug/app-
 ### Automated APK build (GitHub Actions)
 
 The workflow `.github/workflows/android-apk.yml` automatically runs mobile unit tests, linting, Angular production build, `npx cap sync android`, and `./gradlew assembleDebug`, then uploads **`TripPlanner-debug-apk`** as a downloadable artifact in the GitHub **Actions** tab.
+
+## How to use TripPlanner
+
+1. Start the backend and mobile application.
+2. Enter a display name to create a user profile.
+3. Create a new trip or join an existing trip using an invite code.
+4. Share the invite code with other participants.
+5. Open the trip details.
+6. Use the Places tab to collect locations on the shared map.
+7. Use the Dates tab to propose travel dates and vote.
+8. Use the Budget tab to record expenses and select participants.
+9. View member balances and settlement transfers.
+
+To test collaboration between multiple users in the browser, use separate browser profiles or an additional incognito window.
+
+## Offline mode
+
+The mobile application uses Capacitor Preferences to store previously loaded data locally.
+
+When the network connection is unavailable, users can access cached trips, locations, date proposals, expenses and settlement information.
+
+An offline banner indicates the connection status. Operations that modify shared trip data are disabled while offline.
+
+Map tiles require an internet connection unless they are already available in the cache.
 
 ## API endpoints
 
@@ -191,7 +281,7 @@ All bodies are JSON. Identity is the `userId` returned by `POST /api/users`, whi
 | --- | --- | --- |
 | GET | `/api/trips/{tripId}/expenses` | All expenses with shares |
 | POST | `/api/trips/{tripId}/expenses` | Add `{ payerId, description, amount, participantIds }`; `null` participants = all members, split evenly to the cent |
-| GET | `/api/trips/{tripId}/expenses/settlement` | Balances and minimal list of transfers |
+| GET | `/api/trips/{tripId}/expenses/settlement` | Balances and settlement transfers |
 
 Example settlement response:
 
@@ -212,5 +302,5 @@ Example settlement response:
 | Member | Role | Responsibility |
 | --- | --- | --- |
 | Egor | Backend | REST API, database model, business logic (invite codes, voting, debt settlement), Docker, backend tests |
-| Ruslana | Frontend / UI | Screens, navigation, forms, map UI, UX |
+| Ruslana | Frontend / UI / UX | User onboarding, trips dashboard, trip creation and joining, navigation, Places, Dates and Budget interfaces, REST API integration, responsive design, form validation, custom application icon |
 | Vitalik | Native / Offline / QA | Capacitor plugins (GPS, Preferences), offline cache, Android build (APK), testing |

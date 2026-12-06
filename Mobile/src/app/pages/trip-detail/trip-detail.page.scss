@@ -1,0 +1,198 @@
+ion-content {
+  --background: #eef5f2;
+  --color: #173b32;
+}
+
+.trip-page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.navigation,
+.trip-meta,
+.gps-actions,
+.place-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navigation,
+.trip-meta {
+  justify-content: space-between;
+}
+
+.trip-header {
+  background: #176b58;
+  color: white;
+  padding: 22px;
+  border-radius: 22px;
+  margin: 12px 0 20px;
+}
+
+.eyebrow {
+  color: #b9ded2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.trip-header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.trip-header p {
+  color: #d9eae4;
+}
+
+.trip-meta {
+  border-top: 1px solid #478d7c;
+  padding-top: 15px;
+  font-size: 14px;
+}
+
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 15px;
+}
+
+.members span {
+  background: #478d7c;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  background: white;
+  color: #176b58;
+  border-radius: 14px;
+  padding: 14px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tabs button.active {
+  background: #176b58;
+  color: white;
+}
+
+.tabs ion-icon {
+  font-size: 22px;
+}
+
+.map-container {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.gps-actions {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.card {
+  padding: 18px;
+  border-radius: 18px;
+  background: white;
+  margin-bottom: 14px;
+  box-shadow: 0 5px 20px rgba(23, 59, 50, 0.06);
+}
+
+.card h2,
+.section-title {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.card p,
+.card small {
+  font-size: 13px;
+  color: #607c72;
+}
+
+ion-input {
+  --color: #173b32;
+  --border-color: #cedbd5;
+  --border-radius: 12px;
+  --highlight-color-focused: #176b58;
+  margin-bottom: 14px;
+}
+
+ion-button {
+  --background: #176b58;
+  --color: white;
+  --border-radius: 12px;
+  --box-shadow: none;
+  text-transform: none;
+  font-weight: 600;
+}
+
+ion-button[fill='clear'],
+ion-button[fill='outline'] {
+  --background: transparent;
+  --color: #176b58;
+  --border-color: #176b58;
+}
+
+.place-icon {
+  color: #176b58;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.place-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.place-name {
+  background: transparent;
+  color: #173b32;
+  padding: 0;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.delete-button {
+  --color: #b42318 !important;
+}
+
+.empty-state {
+  text-align: center;
+  color: #607c72;
+  padding: 24px;
+}
+
+.empty-state ion-icon {
+  color: #176b58;
+  font-size: 38px;
+}
+
+.error-message {
+  background: #fee4e2;
+  color: #b42318;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}

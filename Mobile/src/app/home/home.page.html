@@ -1,22 +1,143 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>TripPlanner</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">TripPlanner</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <app-offline-banner [lastSyncedAt]="lastSyncedAt()"></app-offline-banner>
 
-  <div id="container">
-    <strong>TripPlanner Mobile</strong>
-    <p>Ionic + Angular + Capacitor workspace initialized.</p>
-    <ion-button class="open-map-button" routerLink="/map">
-      <ion-icon slot="start" name="map-outline"></ion-icon>
-      Open Trip Map
-    </ion-button>
+  <div class="dashboard">
+    <header class="dashboard-header">
+      <div class="brand-icon">
+        <ion-icon name="compass-outline"></ion-icon>
+      </div>
+      <h1>TripPlanner</h1>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow">LET'S EXPLORE</span>
+      <h2>Your next adventure</h2>
+      <p>Make memories together.</p>
+
+      <ion-button class="create-button" expand="block" [disabled]="!isOnline() || busy()" (click)="showForm('create')">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        Create a trip
+      </ion-button>
+
+      <ion-button
+        class="join-button"
+        expand="block"
+        fill="outline"
+        [disabled]="!isOnline() || busy()"
+        (click)="showForm('join')"
+      >
+        <ion-icon slot="start" name="people-outline"></ion-icon>
+        Join with a code
+      </ion-button>
+    </section>
+
+    @if (mode()) {
+    <section class="form-card">
+      <div class="section-header">
+        <h2>{{ mode() === 'create' ? 'New trip' : 'Join a trip' }}</h2>
+
+        <ion-button fill="clear" aria-label="Close form" [disabled]="busy()" (click)="closeForm()">
+          <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      @if (mode() === 'create') {
+      <form (ngSubmit)="createTrip()">
+        <ion-input
+          label="Trip name"
+          label-placement="stacked"
+          fill="outline"
+          placeholder="Weekend in Prague"
+          name="tripName"
+          [(ngModel)]="tripName"
+          required
+        ></ion-input>
+
+        <ion-textarea
+          label="Description"
+          label-placement="stacked"
+          fill="outline"
+          placeholder="Tell us about your plans..."
+          name="description"
+          [(ngModel)]="description"
+          [rows]="3"
+        ></ion-textarea>
+
+        <ion-button expand="block" type="submit" [disabled]="!tripName.trim() || busy() || !isOnline()">
+          Create trip
+        </ion-button>
+      </form>
+      } @else {
+      <form (ngSubmit)="joinTrip()">
+        <ion-input
+          label="Invite code"
+          label-placement="stacked"
+          fill="outline"
+          placeholder="Enter your friend's code"
+          name="inviteCode"
+          [(ngModel)]="inviteCode"
+          [maxlength]="8"
+          required
+        ></ion-input>
+
+        <ion-button expand="block" type="submit" [disabled]="!inviteCode.trim() || busy() || !isOnline()">
+          Join trip
+        </ion-button>
+      </form>
+      } @if (busy()) {
+      <ion-spinner></ion-spinner>
+      }
+    </section>
+    } @if (errorMessage()) {
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+    } @if (successMessage()) {
+    <p class="success-message" role="status">{{ successMessage() }}</p>
+    }
+
+    <div class="section-header">
+      <h2>My trips</h2>
+      <span>{{ trips().length }} {{ trips().length === 1 ? 'trip' : 'trips' }}</span>
+
+      <ion-button fill="clear" aria-label="Refresh trips" [disabled]="loading()" (click)="loadTrips()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    @if (loading()) {
+    <div class="empty-state">
+      <ion-spinner></ion-spinner>
+      <p>Loading your trips...</p>
+    </div>
+    } @else { @for (trip of trips(); track trip.id) {
+    <article class="trip-card">
+      <button class="trip-info" (click)="openTrip(trip.id)">
+        <div class="trip-icon">
+          <ion-icon name="map-outline"></ion-icon>
+        </div>
+
+        <div class="trip-text">
+          <h3>{{ trip.name }}</h3>
+          <p>{{ trip.memberCount }} {{ trip.memberCount === 1 ? 'traveler' : 'travelers' }}</p>
+        </div>
+
+        <ion-icon class="trip-arrow" name="chevron-forward-outline"></ion-icon>
+      </button>
+
+      <div class="invite-row">
+        <span>Invite code</span>
+        <strong>{{ trip.inviteCode }}</strong>
+
+        <ion-button fill="clear" aria-label="Copy invite code" (click)="copyCode(trip.inviteCode)">
+          <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </article>
+    } @empty {
+    <div class="empty-state">
+      <ion-icon name="map-outline"></ion-icon>
+      <h3>No trips yet</h3>
+      <p>Create your first trip or join your friends.</p>
+    </div>
+    } }
   </div>
 </ion-content>
