@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://10.0.2.2:8080/api',
+  apiBaseUrl: 'http://192.168.0.25:8080/api',
 };
